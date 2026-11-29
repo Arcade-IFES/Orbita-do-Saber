@@ -1,14 +1,15 @@
 {
   "id": "mulheres-que-transformaram-o-mundo",
-  "titulo": "Mulheres que transformaram o mundo",
-  "descricao": "Quiz educativo sobre mulheres revolucionárias, cientistas, artistas, escritoras e lideranças que protagonizaram mudanças históricas.",
-  "autoria": "Órbita do Saber",
-  "idioma": "pt-BR",
-  "arquivoPrincipal": "index.html",
-  "bancoQuestoes": "questoes.json",
+  "nome": "Órbita do Saber — Mulheres que transformaram o mundo",
+  "versao": "1.2.0",
+  "autores": ["Caio Chiabai de Oliveira"],
+  "descricao": "Jogo arcade de naves em que o jogador enfrenta ondas de invasores e, a cada onda limpa, atira no asteroide com a resposta certa sobre mulheres que transformaram a história, a ciência, a arte e a sociedade.",
+  "controles": "Setas ou A e D movimentam a nave; Espaço atira; B usa a bomba; M liga ou desliga o som; P ou Esc pausa; Enter confirma o apelido.",
+  "entrada": "index.html",
   "capa": "capa.png",
-  "creditos": "CREDITOS.md",
-  "totalQuestoes": 100,
-  "modo": "quiz offline",
-  "versao": "1.0.0"
+  "classico_referencia": "Space Invaders",
+  "mecanica": "tiro",
+  "tema": "Mulheres que transformaram o mundo",
+  "nivel": "Ensino fundamental II, ensino médio e público geral",
+  "questoes": "questoes.json"
 }

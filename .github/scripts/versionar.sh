@@ -8,7 +8,7 @@
 #
 # Saídas (no $GITHUB_OUTPUT, quando existir):
 #   versao=X.Y.Z    versão a publicar
-#   alterou=true    o arquivo do jogo foi modificado e precisa de commit
+#   alterou=true    index.html e/ou game.json foram modificados e precisam de commit
 set -euo pipefail
 
 ARQ="${ARQUIVO_JOGO:-index.html}"
@@ -35,6 +35,17 @@ else
   sed -i -E "s/^(const VERSAO = \")[0-9]+\.[0-9]+\.[0-9]+(\")/\1${nova}\2/" "$ARQ"
   alterou=true
   echo "Última tag: $ultima -> nova versão: $nova"
+fi
+
+# Contrato Recreio Arcade: game.json.versao precisa ser igual à tag vX.Y.Z.
+MANIFESTO="${MANIFESTO_JOGO:-game.json}"
+if [ -f "$MANIFESTO" ]; then
+  atual="$(sed -nE 's/^[[:space:]]*"versao":[[:space:]]*"([^"]+)".*/\1/p' "$MANIFESTO" | head -n1)"
+  if [ "$atual" != "$nova" ]; then
+    sed -i -E "s/^([[:space:]]*\"versao\":[[:space:]]*\")[^\"]+(\")/\1${nova}\2/" "$MANIFESTO"
+    alterou=true
+    echo "game.json: versao $atual -> $nova"
+  fi
 fi
 
 if [ -n "${GITHUB_OUTPUT:-}" ]; then

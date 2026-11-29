@@ -16,7 +16,7 @@ Abra `index.html` para jogar. Como o jogo carrega `questoes.json`, use um servid
 
 Jogo arcade educativo em HTML, CSS e JavaScript puros, no estilo dos fliperamas dos anos 1980. O jogador pilota uma nave contra ondas de invasores e, a cada onda limpa, enfrenta um campo de asteroides com uma pergunta de conhecimentos gerais. Acertar rende pontos e um reforço de combate.
 
-O placar final entra em um ranking de dez posições com iniciais de três letras, como nas máquinas originais.
+O placar final entra em um ranking de dez posições com um apelido de 1 a 9 caracteres (letras A-Z e números).
 
 ---
 
@@ -107,6 +107,7 @@ capa.png               → imagem de capa
 CREDITOS.md            → autoria e fontes
 game.json              → manifesto do jogo
 .github/               → workflow que cria a tag e o Release a cada push na main
+                         (sincroniza a versão no index.html e no game.json)
 ```
 
 A separação é intencional: um professor pode editar o banco sem nunca abrir o código do jogo, e o histórico de versões mostra "adicionadas 40 questões de química" em vez de um diff gigante.
@@ -125,20 +126,28 @@ As questões são embaralhadas durante a partida e aparecem nos campos de astero
 
 ### Como adicionar questões
 
-Abra o `questoes.json` e copie um objeto mantendo os campos `pergunta`, `alternativas`, `resposta`, `explicacao` e `fonte`.
+O `questoes.json` segue o contrato de submissão do Recreio Arcade. O `tema` e o `nivel` do banco devem ser iguais aos do `game.json`. Para adicionar uma questão, copie um item de `questoes` e mantenha todos os campos:
 
-```js
+```json
 {
-  q: "Qual é o valor de log₂ 32?",   // enunciado, pode ser longo
-  a: ["5", "4", "6", "8"],           // a PRIMEIRA é sempre a correta
-  e: "2⁵ = 32, então o logaritmo vale 5.",
-  m: "matematica"                    // matéria, usada no sorteio equilibrado
-},
+  "tema": "Mulheres que transformaram o mundo",
+  "nivel": "Ensino fundamental II, ensino médio e público geral",
+  "questoes": [
+    {
+      "id": "q1",
+      "enunciado": "Quem liderou a resistência contra a ocupação inglesa na França durante a Guerra dos Cem Anos?",
+      "alternativas": ["Joana d'Arc", "Cleópatra", "Rainha Vitória", "Maria Antonieta"],
+      "correta": 0,
+      "explicacao": "Joana d'Arc comandou tropas francesas e tornou-se um símbolo da resistência francesa.",
+      "fonte": "https://www.britannica.com/biography/Saint-Joan-of-Arc"
+    }
+  ]
+}
 ```
 
 Três regras:
 
-1. **O campo `resposta` indica o índice da alternativa correta**, começando em zero. O jogo embaralha a ordem na hora de posicionar os asteroides.
+1. **O campo `correta` indica o índice da alternativa correta**, começando em zero. Use um `id` único (`q1`, `q2`…) e mantenha pelo menos 20 questões. O jogo embaralha a ordem na hora de posicionar os asteroides.
 2. **As alternativas precisam ser curtas**, no máximo uns 12 caracteres, porque são escritas dentro dos asteroides. O enunciado pode ser longo à vontade — ele aparece na faixa acima da tela.
 3. **Toda questão deve manter uma explicação e uma fonte**, para que a atividade também seja material de estudo.
 
@@ -148,9 +157,19 @@ Se o `questoes.json` estiver faltando, inválido ou incompleto, o jogo avisa na 
 
 ## O ranking
 
-Guarda as dez melhores partidas com iniciais, pontos, onda alcançada, precisão de tiro e aproveitamento nas provas.
+Guarda as dez melhores partidas com apelido, pontos, onda alcançada, precisão de tiro e aproveitamento nas provas.
 
 O ranking fica no armazenamento do próprio navegador, o que significa que **cada máquina guarda o próprio ranking**.
+
+### Integração com o fliperama (G3)
+
+Quando o jogo roda dentro de um iframe do fliperama, ao gravar o apelido ele envia ao contêiner, com `window.parent.postMessage`, uma mensagem com:
+
+```json
+{ "tipo": "PLACAR", "apelido": "CAIO", "pontos": 12500, "duracao": 312, "acertos": 4, "erros": 1, "tema": "Mulheres que transformaram o mundo" }
+```
+
+`duracao` é em segundos; `acertos` e `erros` contam as perguntas de bônus (tempo esgotado conta como erro). No fliperama o botão PULAR fica oculto, para que toda partida termine com o apelido e o placar enviados. Fora do iframe nada é enviado.
 
 ---
 
